@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'episode_sort.dart';
+import 'drive_resource.dart';
 import 'reelshort_catalog_screen.dart';
 import 'published_catalog_screen.dart';
 
@@ -28,13 +29,12 @@ class DriveSeries {
   final String? coverId;
   final String? coverResourceKey;
 
-  Map<String, String> coverHeaders(String accessToken) => {
-        'Authorization': 'Bearer $accessToken',
-        if (coverId != null &&
-            coverResourceKey != null &&
-            coverResourceKey!.isNotEmpty)
-          'X-Goog-Drive-Resource-Keys': '$coverId/$coverResourceKey',
-      };
+  Map<String, String> coverHeaders(String accessToken) =>
+      DriveResourceRequest.headers(
+        fileId: coverId ?? '',
+        accessToken: accessToken,
+        resourceKey: coverResourceKey,
+      );
 }
 
 class WatchHistoryEntry {
@@ -69,19 +69,14 @@ class DriveEpisode {
   final String mimeType;
   final String? resourceKey;
 
-  Map<String, String> get resourceHeaders => resourceKey == null || resourceKey!.isEmpty
-      ? const <String, String>{}
-      : <String, String>{'X-Goog-Drive-Resource-Keys': '$id/$resourceKey'};
+  Map<String, String> get resourceHeaders =>
+      DriveResourceRequest.headers(fileId: id, resourceKey: resourceKey);
 
   int get number => episodeNumberFromName(name);
 
   // A API oficial do Drive entrega o conteúdo autenticado pelo cabeçalho
   // Authorization. Nenhuma chave de API é embutida no APK.
-  Uri get mediaUri => Uri.https(
-        'www.googleapis.com',
-        '/drive/v3/files/$id',
-        {'alt': 'media'},
-      );
+  Uri get mediaUri => DriveResourceRequest.mediaUri(id);
 
   Uri get directDownloadUri => Uri.https(
         'drive.google.com',
@@ -683,11 +678,7 @@ class _DriveNovelScreenState extends State<DriveNovelScreen> {
                           child: Stack(fit: StackFit.expand, children: [
                             if (series.isNotEmpty && series.first.coverId != null)
                               Image.network(
-                                Uri.https(
-                                  'www.googleapis.com',
-                                  '/drive/v3/files/${series.first.coverId}',
-                                  {'alt': 'media'},
-                                ).toString(),
+                                DriveResourceRequest.mediaUri(series.first.coverId!).toString(),
                                 headers: series.first.coverHeaders(_accessToken!),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) =>
@@ -838,7 +829,8 @@ class _DriveNovelScreenState extends State<DriveNovelScreen> {
                                         children: [
                                           if (item.coverId != null)
                                             Image.network(
-                                              'https://drive.google.com/uc?export=view&id=${item.coverId}',
+                                              DriveResourceRequest.mediaUri(item.coverId!).toString(),
+                                              headers: item.coverHeaders(_accessToken!),
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, __, ___) => const ColoredBox(
                                                 color: Color(0xff38202a),

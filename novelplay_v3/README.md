@@ -140,3 +140,8 @@ O painel administrativo agora possui duas áreas:
 O botão administrativo só aparece quando o backend confirma `role=admin`. O usuário administrador é criado pelo serviço Render com as variáveis `ADMIN_USERNAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`; o painel exige que essas variáveis estejam configuradas corretamente no serviço. O app usa a API implantada em `https://novelplay-api-ee5f.onrender.com`.
 
 A compilação Android desta alteração é disparada automaticamente pelo GitHub Actions. A funcionalidade ainda precisa ser validada em aparelho com login real de usuário e administrador; a compilação, isoladamente, não comprova que a senha/conta administrativa configurada no Render está correta.
+
+
+### Correção de acesso às capas do Google Drive
+
+As miniaturas das séries também usam a API oficial Drive v3 (`files/{id}?alt=media`) com o cabeçalho OAuth `Authorization: Bearer` e, quando necessário, `X-Goog-Drive-Resource-Keys`. Isso evita depender de links públicos do tipo `drive.google.com/uc?export=view`: capas em pastas privadas podem ser carregadas pela mesma conta que já autorizou o escopo somente leitura. O teste unitário `drive_resource_test.dart` valida a URL e os cabeçalhos sem usar credenciais reais.
