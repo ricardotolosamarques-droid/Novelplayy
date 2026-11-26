@@ -145,3 +145,8 @@ A compilação Android desta alteração é disparada automaticamente pelo GitHu
 ### Correção de acesso às capas do Google Drive
 
 As miniaturas das séries também usam a API oficial Drive v3 (`files/{id}?alt=media`) com o cabeçalho OAuth `Authorization: Bearer` e, quando necessário, `X-Goog-Drive-Resource-Keys`. Isso evita depender de links públicos do tipo `drive.google.com/uc?export=view`: capas em pastas privadas podem ser carregadas pela mesma conta que já autorizou o escopo somente leitura. O teste unitário `drive_resource_test.dart` valida a URL e os cabeçalhos sem usar credenciais reais.
+
+
+### Verificação automatizada
+
+O CI executa toda a suíte de testes Flutter, incluindo ordenação numérica de episódios, construção de requisições autenticadas do Drive e um teste de widget da tela de diagnóstico. O teste de widget substitui o arquivo padrão criado automaticamente pelo Flutter, que não correspondia ao nome real do pacote nem à estrutura deste aplicativo.
